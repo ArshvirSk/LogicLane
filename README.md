@@ -1,121 +1,175 @@
-# LogicLane
+<!-- Banner: add docs/banner.png here -->
 
-<div align="center">
+<h1 align="center">LogicLane</h1>
 
-<!-- PROJECT BANNER PLACEHOLDER (1200x400) -->
-![LogicLane Banner](frontend/public/banner.png)
+<p align="center">Traffic congestion prediction and route planning for Bangalore — an ML model scores congestion per road, and the map breaks a trip into segments with weather and alternate-route context.</p>
 
-**Navigate traffic with ML-powered precision.**
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="Express" src="https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white" />
+  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-Gradient_Boosting-F7931E?logo=scikitlearn&logoColor=white" />
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth_+_Firestore-FFCA28?logo=firebase&logoColor=black" />
+</p>
 
-[![Live Demo Placeholder](https://img.shields.io/badge/Live_Demo-Coming_Soon-indigo.svg)](#)
-[![React](https://img.shields.io/badge/React-19.1.1-blue.svg)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-Express-green.svg)](https://nodejs.org/)
-[![ML](https://img.shields.io/badge/ML-Gradient%20Boosting-purple.svg)](https://scikit-learn.org/)
-[![OpenWeatherMap](https://img.shields.io/badge/Weather-OpenWeatherMap-orange.svg)](https://openweathermap.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+## What is LogicLane?
 
-</div>
+Most navigation apps route on the traffic that exists right now. LogicLane instead predicts congestion for a chosen area, road, weather condition and roadwork state, then combines that score with route geometry so a commuter can see where the delay will be along the trip. It is built around Bangalore areas and roads, with a React/Leaflet frontend, an Express API, and a scikit-learn model served through a Python prediction script.
 
-## 📌 Problem Statement
+## Screenshots
 
-Urban congestion costs commuters countless hours and significantly increases carbon emissions. Traditional navigation apps often rely purely on current traffic speeds, failing to anticipate how weather, roadworks, and time-of-day interact to cause gridlocks. Commuters need a smarter way to plan their routes—not just based on what traffic looks like *now*, but what it will look like when they actually hit the road.
+| Landing page | Sign in |
+| --- | --- |
+| ![Landing page](docs/screenshots/01-landing.png) | ![Sign in](docs/screenshots/02-login.png) |
 
-## ✨ Key Features
+![Create account](docs/screenshots/03-signup.png)
 
-- **🤖 ML-Powered Congestion Predictions:** A trained Gradient Boosting Regressor model predicts traffic severity based on 8 key factors (time, weather, location, day of week) with ~85% accuracy.
-- **🗺️ Interactive Route Segmentation:** Real-time route visualization using Leaflet and OSRM, breaking down trips into color-coded segments to pinpoint exact delay locations.
-- **🌤️ Dynamic Weather Integration:** Automatically fetches real-time meteorological data via OpenWeatherMap to account for weather-induced traffic variations.
-- **📊 Real-Time Visual Analytics:** An intuitive, dark-themed dashboard providing live traffic monitoring, ETA estimates, and alternate route suggestions.
+Dashboard, traffic map and profile screens sit behind Firebase authentication and a running backend, so they are not captured here.
 
-## 🛠️ Tech Stack
+## Features
 
-| Component | Technology | Description |
-| :--- | :--- | :--- |
-| **Frontend** | React 19, Tailwind CSS v4, Vite | Modern, responsive UI with interactive mapping. |
-| **Maps & Routing** | Leaflet, React-Leaflet, OSRM | Open-source mapping and route optimization engines. |
-| **Backend API** | Node.js, Express.js | High-performance RESTful API serving prediction data. |
-| **Machine Learning** | Python, Scikit-learn, Pandas | Gradient Boosting model for traffic prediction. |
-| **External APIs** | OpenWeatherMap, Nominatim | Live weather data and geocoding services. |
+### Implemented
 
-## 📸 Screenshots
+| Area | What it does | Where |
+| --- | --- | --- |
+| Congestion prediction | Encodes area, road, weather and roadwork into a trained Gradient Boosting model and returns a congestion score | `backend/predict.py`, `POST /api/predict` |
+| Bulk prediction | Predicts for many area/road combinations in one call | `POST /api/predict/bulk` |
+| Route planning | Google Routes-backed routing with alternatives, waypoint optimisation and multi-stop trips | `POST /api/routes`, `/alternatives`, `/optimize-waypoints`, `/multi-stop` |
+| Location catalogue | Hardcoded Bangalore areas and their roads (Indiranagar, Koramangala, Whitefield and more) that populate the prediction form | `GET /api/locations` |
+| Map visualisation | Leaflet map with `leaflet-routing-machine` routes and colour-coded congestion segments | `frontend/src/pages/TrafficMap.jsx` |
+| Weather context | OpenWeatherMap data pulled in the client to feed the prediction form | `VITE_OPENWEATHER_API_KEY` |
+| Analytics | Recharts dashboards over prediction results | `frontend/src/pages/Dashboard.jsx` |
+| Auth | Firebase email/password auth with protected routes, password change and reset | `frontend/src/components/Login.jsx`, `ProtectedRoute.jsx` |
+| Hardening | Helmet, compression, CORS allow-list, rate limiting, request size limits, health check | `backend/server.js` |
 
-<!-- SCREENSHOTS PLACEHOLDER SECTION -->
-<div align="center">
-  <img src="https://via.placeholder.com/800x450/111827/4F46E5?text=Landing+Page+Screenshot" alt="Landing Page" width="45%" />
-  <img src="https://via.placeholder.com/800x450/111827/4F46E5?text=Dashboard+Screenshot" alt="Dashboard" width="45%" />
-</div>
+### Status / Roadmap
 
-## 🚀 Local Setup Instructions
+- **No published accuracy figure.** The model ships as `congestion_model.pkl` with `encoders.pkl`; the repository contains no evaluation output, so no accuracy number is claimed here.
+- **The training CSV is not in the repository.** `predict.py` looks for `Bangalore_Traffic_Pulse.csv` and falls back to synthetically generated historical rows for feature imputation, so predictions without that file are not anchored to real historical data.
+- **Areas are hardcoded** to the Bangalore set in `GET /api/locations`; there is no user-supplied location import.
+- Route features require a paid-capable Google Routes key; the backend returns an error without one.
 
-### Prerequisites
-- **Node.js** (v18.0.0 or higher)
-- **Python** (v3.8 or higher)
-- **npm** or **yarn**
+## Architecture
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/LogicLane/Smart-City-Rush-Hour.git
-cd Smart-City-Rush-Hour
+```
+LogicLane/
+├─ backend/
+│  ├─ server.js             # Express API: predict, routes, locations
+│  ├─ predict.py            # joblib model inference (called via child_process)
+│  ├─ congestion_model.pkl  # trained regression model
+│  ├─ encoders.pkl          # categorical encoders for area/road/weather
+│  └─ .env.example
+├─ frontend/
+│  ├─ src/pages/            # Landing, Dashboard, TrafficMap, NotFound
+│  ├─ src/components/       # PredictionForm, PredictionResults, routes, auth UI
+│  ├─ src/services/         # firebase.js, AuthContext
+│  └─ src/contexts/         # ThemeContext
+└─ LICENSE
 ```
 
-### 2. Setup Backend & ML Model
+```mermaid
+flowchart LR
+    U[React + Leaflet client] -->|POST /api/predict| A[Express API]
+    A -->|spawn| P[predict.py]
+    P --> M[(congestion_model.pkl)]
+    P --> E[(encoders.pkl)]
+    A -->|POST /api/routes| G[Google Routes API]
+    U -->|weather| W[OpenWeatherMap]
+    U --> F[Firebase Auth]
+```
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | React 19, Vite 7, Tailwind CSS 4, react-router-dom 7 |
+| Maps & charts | Leaflet 1.9, react-leaflet 5, leaflet-routing-machine, Recharts 3 |
+| Auth | Firebase 12 (email/password) |
+| Backend | Node.js, Express 4, helmet, morgan, multer |
+| ML | scikit-learn Gradient Boosting, pandas, joblib, served from Python via `child_process.spawn` |
+| External APIs | Google Routes, OpenWeatherMap |
+
+## Setup
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- Python 3.10+ with `pandas`, `numpy`, `scikit-learn`, `joblib` (the interpreter used by `predict.py`)
+- A Google Routes API key; a Firebase project for auth
+
+### Install
+
+```bash
+git clone https://github.com/ArshvirSk/LogicLane.git
+cd LogicLane
+```
+
+```powershell
+git clone https://github.com/ArshvirSk/LogicLane.git
+Set-Location LogicLane
+```
+
+Backend:
+
 ```bash
 cd backend
 npm install
-# Ensure you have the Python dependencies for the ML model (scikit-learn, pandas, numpy)
-# pip install scikit-learn pandas numpy
-npm run dev
+cp .env.example .env          # Windows: copy .env.example .env
+npm run dev                   # nodemon, default http://localhost:5000
 ```
-*Backend runs on http://localhost:5000*
 
-### 3. Setup Frontend
+Frontend (separate terminal):
+
 ```bash
-# In a new terminal window
 cd frontend
 npm install
-npm run dev
-```
-*Frontend runs on http://localhost:5173*
-
-## 🔐 Environment Variables
-
-Create a `.env` file in the **backend** directory:
-
-```env
-# Server Configuration
-PORT=5000
-NODE_ENV=development
-
-# Python Environment Path (adjust based on your local setup)
-PYTHON_PATH=python
-
-# Google Routes API (Optional, if using Google Maps instead of OSRM)
-GOOGLE_ROUTES_API_KEY=your_google_routes_api_key_here
+cp .env.example .env          # Windows: copy .env.example .env
+npm run dev                   # Vite, http://localhost:5173
 ```
 
-Create a `.env` file in the **frontend** directory:
+If `python` is not on your PATH, set `PYTHON_PATH` in `backend/.env` to the interpreter that has scikit-learn installed.
 
-```env
-# API Configuration
-VITE_API_BASE_URL=http://localhost:5000
+### Environment variables
 
-# OpenWeatherMap (Required for weather-based traffic predictions)
-VITE_OPENWEATHER_API_KEY=your_openweather_api_key_here
+`backend/.env`:
 
-# Firebase Configuration (Required for Authentication)
-VITE_FIREBASE_API_KEY=your_firebase_api_key_here
-VITE_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain_here
-VITE_FIREBASE_PROJECT_ID=your_firebase_project_id_here
-VITE_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket_here
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id_here
-VITE_FIREBASE_APP_ID=your_firebase_app_id_here
-VITE_FIREBASE_MEASUREMENT_ID=your_firebase_measurement_id_here
-```
+| Variable | Purpose |
+| --- | --- |
+| `GOOGLE_ROUTES_API_KEY` | Route, alternative and waypoint calls |
+| `PYTHON_PATH` | Interpreter used to run `predict.py` (default `python`) |
+| `PORT` | API port |
+| `NODE_ENV` | Runtime mode |
+| `CORS_ORIGINS` | Allowed origins |
+| `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX_REQUESTS`, `REQUEST_SIZE_LIMIT` | Rate limiting and body limits |
 
-## 🤝 Contributing
+`frontend/.env`:
 
-Contributions are welcome! Please open an issue or submit a Pull Request.
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_BASE_URL` | Backend base URL |
+| `VITE_OPENWEATHER_API_KEY` | Weather data for the prediction form |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MEASUREMENT_ID` | Firebase web app config |
 
-## 📝 License
+The frontend needs valid Firebase values to boot — `src/services/firebase.js` initialises the SDK at import time, so an invalid key blanks the page.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## API reference
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Service health |
+| POST | `/api/predict` | Predict congestion for one area/road/weather/roadwork combination |
+| POST | `/api/predict/bulk` | Predict for many combinations |
+| GET | `/api/locations` | Areas and roads for the form |
+| POST | `/api/routes` | Route between two points |
+| POST | `/api/routes/alternatives` | Alternative routes |
+| POST | `/api/routes/optimize-waypoints` | Reorder waypoints |
+| POST | `/api/routes/multi-stop` | Multi-stop itinerary |
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+Built by [Arshvir Singh Kalsi](https://github.com/ArshvirSk)
